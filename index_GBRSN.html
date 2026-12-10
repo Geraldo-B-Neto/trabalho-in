@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comércio Exterior do APL de Patrocínio-MG · BI & Regressão · GBRSN</title>
+  <meta name="author" content="Geraldo Bruno Reis de Siqueira Neto (GBRSN)">
+  <link rel="stylesheet" href="estilo_GBRSN.css">
+</head>
+<body id="corpo_GBRSN">
+
+  <!-- ================= CABEÇALHO ================= -->
+  <header class="cabecalho_GBRSN" id="cabecalho_GBRSN">
+    <div class="cabecalho_conteudo_GBRSN">
+      <p class="sobretitulo_GBRSN">IFTM Campus Patrocínio · Inteligência de Negócios · Profa. Dra. Danielli Araújo Lima</p>
+      <h1 class="titulo_GBRSN">Comércio exterior do APL de Patrocínio-MG</h1>
+      <p class="subtitulo_GBRSN">
+        Inteligência de negócios e regressão polinomial sobre exportações e importações do município
+        (IBGE 3148103), jan/2018 a nov/2026 — dados Comex Stat / MDIC.
+      </p>
+      <p class="autoria_GBRSN">Autoria: <strong>Geraldo Bruno Reis de Siqueira Neto (GBRSN)</strong></p>
+    </div>
+  </header>
+
+  <!-- ================= CARREGAMENTO DAS BASES ================= -->
+  <section class="painel_carga_GBRSN" id="painel_carga_GBRSN" aria-live="polite">
+    <div class="carga_status_GBRSN" id="carga_status_GBRSN">
+      <span class="indicador_GBRSN" id="indicador_carga_GBRSN"></span>
+      <span id="mensagem_carga_GBRSN">Carregando bases CSV…</span>
+    </div>
+    <div class="carga_arquivos_GBRSN">
+      <span class="arquivo_chip_GBRSN" id="chip_mensal_GBRSN" data-estado="pendente">base_mensal_GBRSN_final.csv</span>
+      <span class="arquivo_chip_GBRSN" id="chip_detalhada_GBRSN" data-estado="pendente">base_detalhada_GBRSN_final.csv</span>
+    </div>
+    <div class="upload_GBRSN" id="upload_GBRSN" hidden>
+      <p class="upload_texto_GBRSN" id="upload_texto_GBRSN">
+        O navegador bloqueou a leitura automática dos arquivos (comum ao abrir via <code>file://</code>).
+        Selecione ou arraste os dois CSVs da pasta do projeto:
+      </p>
+      <label class="upload_zona_GBRSN" id="upload_zona_GBRSN">
+        <input type="file" id="upload_input_GBRSN" accept=".csv,text/csv" multiple>
+        <span><strong>Escolher arquivos</strong> ou soltar aqui — <code>base_mensal_GBRSN_final.csv</code> e <code>base_detalhada_GBRSN_final.csv</code></span>
+      </label>
+    </div>
+  </section>
+
+  <main id="principal_GBRSN" class="principal_GBRSN" hidden>
+
+    <!-- ================= FILTROS GLOBAIS ================= -->
+    <section class="filtros_GBRSN" id="filtros_GBRSN" aria-label="Filtros globais">
+      <div class="filtro_GBRSN">
+        <label for="filtro_ano_ini_GBRSN">Ano inicial</label>
+        <select id="filtro_ano_ini_GBRSN"></select>
+      </div>
+      <div class="filtro_GBRSN">
+        <label for="filtro_ano_fim_GBRSN">Ano final</label>
+        <select id="filtro_ano_fim_GBRSN"></select>
+      </div>
+      <div class="filtro_GBRSN">
+        <span class="rotulo_filtro_GBRSN" id="rotulo_fluxo_GBRSN">Fluxo</span>
+        <div class="segmentado_GBRSN" role="radiogroup" aria-labelledby="rotulo_fluxo_GBRSN" id="filtro_fluxo_GBRSN">
+          <button type="button" role="radio" data-valor="Todos" aria-checked="true">Todos</button>
+          <button type="button" role="radio" data-valor="Exportação" aria-checked="false">Exportação</button>
+          <button type="button" role="radio" data-valor="Importação" aria-checked="false">Importação</button>
+        </div>
+      </div>
+      <div class="filtro_GBRSN filtro_largo_GBRSN">
+        <label for="filtro_secao_GBRSN">Setor · Seção SH</label>
+        <select id="filtro_secao_GBRSN"></select>
+      </div>
+      <div class="filtro_GBRSN filtro_largo_GBRSN">
+        <label for="filtro_sh2_GBRSN">Capítulo SH2</label>
+        <select id="filtro_sh2_GBRSN"></select>
+      </div>
+      <button type="button" class="botao_limpar_GBRSN" id="botao_limpar_GBRSN">Limpar filtros</button>
+    </section>
+
+    <!-- ================= KPIs ================= -->
+    <section class="kpis_GBRSN" id="kpis_GBRSN" aria-label="Indicadores do recorte">
+      <article class="kpi_GBRSN">
+        <h3>Total US$ FOB</h3>
+        <p class="kpi_valor_GBRSN" id="kpi_fob_GBRSN">—</p>
+        <p class="kpi_nota_GBRSN" id="kpi_fob_nota_GBRSN"></p>
+      </article>
+      <article class="kpi_GBRSN">
+        <h3>Peso líquido total (kg)</h3>
+        <p class="kpi_valor_GBRSN" id="kpi_kg_GBRSN">—</p>
+        <p class="kpi_nota_GBRSN" id="kpi_kg_nota_GBRSN"></p>
+      </article>
+      <article class="kpi_GBRSN">
+        <h3>Posições SH4 ativas</h3>
+        <p class="kpi_valor_GBRSN" id="kpi_sh4_GBRSN">—</p>
+        <p class="kpi_nota_GBRSN" id="kpi_sh4_nota_GBRSN"></p>
+      </article>
+      <article class="kpi_GBRSN">
+        <h3>Saldo comercial</h3>
+        <p class="kpi_valor_GBRSN" id="kpi_saldo_GBRSN">—</p>
+        <p class="kpi_nota_GBRSN" id="kpi_saldo_nota_GBRSN"></p>
+      </article>
+    </section>
+
+    <!-- ================= ABAS ================= -->
+    <nav class="abas_GBRSN" role="tablist" aria-label="Seções do painel">
+      <button type="button" role="tab" id="aba_exploracao_GBRSN" aria-controls="painel_exploracao_GBRSN" aria-selected="true">Análise exploratória <small>V1–V4</small></button>
+      <button type="button" role="tab" id="aba_regressao_GBRSN" aria-controls="painel_regressao_GBRSN" aria-selected="false">Regressão & previsão <small>V5</small></button>
+      <button type="button" role="tab" id="aba_dados_GBRSN" aria-controls="painel_dados_GBRSN" aria-selected="false">Dados carregados</button>
+    </nav>
+
+    <!-- ---------- ABA 1: EXPLORATÓRIA ---------- -->
+    <section role="tabpanel" id="painel_exploracao_GBRSN" aria-labelledby="aba_exploracao_GBRSN" class="painel_aba_GBRSN">
+
+      <article class="cartao_GBRSN cartao_largo_GBRSN" id="cartao_v1_GBRSN">
+        <header class="cartao_cab_GBRSN">
+          <div>
+            <p class="cartao_num_GBRSN">Visualização 1 · Série temporal mensal</p>
+            <h2>Exportação × importação mês a mês</h2>
+          </div>
+          <div class="segmentado_GBRSN segmentado_mini_GBRSN" role="radiogroup" aria-label="Modo da série" id="modo_serie_GBRSN">
+            <button type="button" role="radio" data-valor="serie" aria-checked="true">Série completa</button>
+            <button type="button" role="radio" data-valor="sazonal" aria-checked="false">Perfil sazonal</button>
+          </div>
+        </header>
+        <p class="pergunta_GBRSN"><span>Pergunta do gestor</span> O faturamento está crescendo de forma estrutural? Em quais meses do ano se concentram os picos de embarque e de importação?</p>
+        <div class="grafico_caixa_GBRSN altura_media_GBRSN"><canvas id="grafico_serie_GBRSN" role="img" aria-label="Série temporal mensal de exportação e importação em US$ FOB"></canvas></div>
+        <p class="leitura_GBRSN" id="leitura_v1_GBRSN"></p>
+        <p class="campos_GBRSN">Campos: <code>valor_fob_exp_GBRSN</code>, <code>valor_fob_imp_GBRSN</code>, <code>mes_GBRSN</code>, <code>mes_rotulo_GBRSN</code></p>
+      </article>
+
+      <article class="cartao_GBRSN cartao_largo_GBRSN" id="cartao_v2_GBRSN">
+        <header class="cartao_cab_GBRSN">
+          <div>
+            <p class="cartao_num_GBRSN">Visualização 2 · Ranking de cadeias produtivas</p>
+            <h2>Onde se concentra o faturamento</h2>
+          </div>
+          <div class="controles_cartao_GBRSN">
+            <div class="segmentado_GBRSN segmentado_mini_GBRSN" role="radiogroup" aria-label="Nível do ranking" id="nivel_ranking_GBRSN">
+              <button type="button" role="radio" data-valor="sh2" aria-checked="false">Capítulo SH2</button>
+              <button type="button" role="radio" data-valor="sh4" aria-checked="true">Produto SH4</button>
+            </div>
+            <label class="mini_select_GBRSN">Top
+              <select id="top_ranking_GBRSN"><option>8</option><option selected>12</option><option>20</option></select>
+            </label>
+          </div>
+        </header>
+        <p class="pergunta_GBRSN"><span>Pergunta do gestor</span> Quais produtos e cadeias sustentam a receita externa do município — e quão dependente ela é de café e soja frente a carne suína, máquinas e instrumentos médicos?</p>
+        <div class="grafico_caixa_GBRSN"><canvas id="grafico_ranking_GBRSN" role="img" aria-label="Ranking horizontal de produtos por valor FOB"></canvas></div>
+        <p class="leitura_GBRSN" id="leitura_v2_GBRSN"></p>
+        <p class="campos_GBRSN">Campos: <code>valor_fob_GBRSN</code>, <code>codigo_sh2_GBRSN</code>/<code>descricao_sh2_GBRSN</code>, <code>codigo_sh4_GBRSN</code>/<code>descricao_sh4_GBRSN</code></p>
+      </article>
+
+      <div class="grade_dupla_GBRSN">
+        <article class="cartao_GBRSN" id="cartao_v3_GBRSN">
+          <header class="cartao_cab_GBRSN">
+            <div>
+              <p class="cartao_num_GBRSN">Visualização 3 · Matriz de valor agregado</p>
+              <h2>Volume físico × faturamento</h2>
+            </div>
+          </header>
+          <p class="pergunta_GBRSN"><span>Pergunta do gestor</span> Quais itens são commodities de muito peso e pouco valor por kg, e quais agregam alto valor por kg? Onde a logística pesa mais?</p>
+          <div class="grafico_caixa_GBRSN altura_alta_GBRSN"><canvas id="grafico_matriz_GBRSN" role="img" aria-label="Dispersão entre peso líquido e valor FOB por produto SH4"></canvas></div>
+          <p class="leitura_GBRSN" id="leitura_v3_GBRSN"></p>
+          <p class="campos_GBRSN">Cada ponto = um produto SH4 em um fluxo, somado no recorte. Linhas tracejadas = US$ 1, 10 e 100 por kg. Campos: <code>quilograma_liquido_GBRSN</code>, <code>valor_fob_GBRSN</code></p>
+        </article>
+
+        <article class="cartao_GBRSN" id="cartao_v4_GBRSN">
+          <header class="cartao_cab_GBRSN">
+            <div>
+              <p class="cartao_num_GBRSN">Visualização 4 · Balança comercial anual</p>
+              <h2>Evolução anual e saldo</h2>
+            </div>
+          </header>
+          <p class="pergunta_GBRSN"><span>Pergunta do gestor</span> O APL mantém superávit de forma consistente ano a ano? O saldo está se ampliando ou estreitando?</p>
+          <div class="grafico_caixa_GBRSN altura_alta_GBRSN"><canvas id="grafico_balanca_GBRSN" role="img" aria-label="Barras anuais de exportação, importação e saldo comercial"></canvas></div>
+          <p class="leitura_GBRSN" id="leitura_v4_GBRSN"></p>
+          <p class="campos_GBRSN">* Ano parcial. Campos: <code>ano_GBRSN</code>, <code>valor_fob_exp_GBRSN</code>, <code>valor_fob_imp_GBRSN</code>, <code>balanca_comercial_fob_GBRSN</code></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ---------- ABA 2: REGRESSÃO ---------- -->
+    <section role="tabpanel" id="painel_regressao_GBRSN" aria-labelledby="aba_regressao_GBRSN" class="painel_aba_GBRSN" hidden>
+      <article class="cartao_GBRSN cartao_largo_GBRSN" id="cartao_v5_GBRSN">
+        <header class="cartao_cab_GBRSN">
+          <div>
+            <p class="cartao_num_GBRSN">Visualização 5 · Curva de regressão</p>
+            <h2>Real × previsto e simulador de <em>f(mes)</em></h2>
+          </div>
+        </header>
+        <p class="pergunta_GBRSN"><span>Pergunta do gestor</span> O modelo explica bem o histórico? Quanto o município deve faturar em um mês futuro — e com qual margem de erro?</p>
+        <p class="nota_modelo_GBRSN">O modelo é ajustado sobre a base mensal completa (107 meses, total exportação + importação) e não sofre os filtros globais, para preservar as métricas publicadas.</p>
+
+        <div class="regressao_layout_GBRSN">
+          <div class="simulador_GBRSN" id="simulador_GBRSN">
+            <fieldset class="campo_sim_GBRSN">
+              <legend>Modo do modelo</legend>
+              <div class="segmentado_GBRSN segmentado_vertical_GBRSN" role="radiogroup" id="modo_modelo_GBRSN">
+                <button type="button" role="radio" data-valor="simples" aria-checked="true">
+                  <strong>Projeção temporal</strong><small>Polinômio simples · f(mes) · grau 2 recomendado</small>
+                </button>
+                <button type="button" role="radio" data-valor="multipla" aria-checked="false">
+                  <strong>Simulação multivariada</strong><small>Polinômio múltiplo · mes, kg, qtd SH4 · grau 3 recomendado</small>
+                </button>
+              </div>
+            </fieldset>
+
+            <div class="campo_sim_GBRSN">
+              <label for="grau_modelo_GBRSN">Grau do polinômio: <output id="grau_saida_GBRSN">2</output></label>
+              <input type="range" id="grau_modelo_GBRSN" min="1" max="10" step="1" value="2">
+              <div class="regua_grau_GBRSN" aria-hidden="true"><span>1</span><span>underfitting</span><span>equilíbrio</span><span>overfitting</span><span>10</span></div>
+            </div>
+
+            <div class="campo_sim_GBRSN">
+              <label for="mes_prev_GBRSN">Mês a prever (<code>mes_GBRSN</code>)</label>
+              <div class="linha_input_GBRSN">
+                <input type="number" id="mes_prev_GBRSN" min="1" max="160" step="1" value="108">
+                <span class="rotulo_mes_GBRSN" id="rotulo_mes_prev_GBRSN">dez/2026</span>
+              </div>
+              <div class="atalhos_GBRSN" id="atalhos_mes_GBRSN">
+                <button type="button" data-mes="108">108</button>
+                <button type="button" data-mes="114">114</button>
+                <button type="button" data-mes="120">120</button>
+              </div>
+            </div>
+
+            <div class="campos_multipla_GBRSN" id="campos_multipla_GBRSN" hidden>
+              <div class="campo_sim_GBRSN">
+                <label for="kg_prev_GBRSN">Peso líquido (<code>quilograma_liquido_GBRSN</code>)</label>
+                <input type="number" id="kg_prev_GBRSN" min="0" step="100000">
+                <small class="ajuda_GBRSN" id="kg_ajuda_GBRSN"></small>
+              </div>
+              <div class="campo_sim_GBRSN">
+                <label for="qtd_prev_GBRSN">Nº de produtos SH4 (<code>qtd_produtos_sh4_GBRSN</code>)</label>
+                <input type="number" id="qtd_prev_GBRSN" min="1" max="40" step="1">
+                <small class="ajuda_GBRSN" id="qtd_ajuda_GBRSN"></small>
+              </div>
+            </div>
+          </div>
+
+          <div class="resultado_GBRSN">
+            <div class="previsao_destaque_GBRSN">
+              <p class="previsao_rotulo_GBRSN">valor_fob_previsto_GBRSN</p>
+              <p class="previsao_valor_GBRSN" id="previsao_valor_GBRSN">—</p>
+              <p class="previsao_faixa_GBRSN" id="previsao_faixa_GBRSN"></p>
+            </div>
+            <div class="diagnostico_GBRSN" id="diagnostico_GBRSN" data-nivel="ok">
+              <strong id="diagnostico_titulo_GBRSN"></strong>
+              <span id="diagnostico_texto_GBRSN"></span>
+            </div>
+            <dl class="metricas_GBRSN">
+              <div><dt>R²</dt><dd id="metrica_r2_GBRSN">—</dd></div>
+              <div><dt>R² ajustado</dt><dd id="metrica_r2aj_GBRSN">—</dd></div>
+              <div><dt>MAPE</dt><dd id="metrica_mape_GBRSN">—</dd></div>
+              <div><dt>MAPE validação<br><small>últimos 12 meses</small></dt><dd id="metrica_val_GBRSN">—</dd></div>
+            </dl>
+            <div class="formula_GBRSN">
+              <p class="formula_rotulo_GBRSN">Fórmula utilizada</p>
+              <p class="formula_texto_GBRSN" id="formula_texto_GBRSN"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grafico_caixa_GBRSN altura_alta_GBRSN"><canvas id="grafico_regressao_GBRSN" role="img" aria-label="Valores reais mensais e curva prevista pelo modelo de regressão"></canvas></div>
+        <p class="aviso_erro_GBRSN" id="aviso_erro_GBRSN"></p>
+      </article>
+
+      <article class="cartao_GBRSN cartao_largo_GBRSN">
+        <header class="cartao_cab_GBRSN">
+          <div>
+            <p class="cartao_num_GBRSN">Comparativo de graus</p>
+            <h2>Underfitting × overfitting, grau a grau</h2>
+          </div>
+        </header>
+        <p class="pergunta_GBRSN"><span>Como ler</span> O R² sempre sobe com o grau; o que importa é o R² ajustado (penaliza parâmetros) e o erro em meses que o modelo <em>não viu</em> (validação: treino nos 95 primeiros meses, teste nos 12 últimos). Clique numa linha para usar o grau.</p>
+        <div class="tabela_rolagem_GBRSN">
+          <table class="tabela_GBRSN tabela_graus_GBRSN" id="tabela_graus_GBRSN">
+            <thead><tr><th>Grau</th><th>Preditores</th><th>R²</th><th>R² ajustado</th><th>MAPE</th><th>MAPE validação</th><th>Diagnóstico</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ---------- ABA 3: DADOS ---------- -->
+    <section role="tabpanel" id="painel_dados_GBRSN" aria-labelledby="aba_dados_GBRSN" class="painel_aba_GBRSN" hidden>
+      <article class="cartao_GBRSN cartao_largo_GBRSN">
+        <header class="cartao_cab_GBRSN">
+          <div>
+            <p class="cartao_num_GBRSN">Transparência</p>
+            <h2>Bases carregadas</h2>
+          </div>
+          <div class="segmentado_GBRSN segmentado_mini_GBRSN" role="radiogroup" aria-label="Base exibida" id="base_tabela_GBRSN">
+            <button type="button" role="radio" data-valor="detalhada" aria-checked="true">Detalhada (filtrada)</button>
+            <button type="button" role="radio" data-valor="mensal" aria-checked="false">Mensal</button>
+          </div>
+        </header>
+        <div class="tabela_barra_GBRSN">
+          <input type="search" id="busca_tabela_GBRSN" placeholder="Buscar produto, capítulo, seção, mês…" aria-label="Buscar na tabela">
+          <span id="tabela_contagem_GBRSN" class="tabela_contagem_GBRSN"></span>
+          <button type="button" id="baixar_csv_GBRSN" class="botao_sec_GBRSN">Baixar recorte (.csv)</button>
+        </div>
+        <div class="tabela_rolagem_GBRSN tabela_dados_rolagem_GBRSN">
+          <table class="tabela_GBRSN" id="tabela_dados_GBRSN"><thead></thead><tbody></tbody></table>
+        </div>
+        <div class="paginacao_GBRSN">
+          <button type="button" id="pagina_ant_GBRSN" class="botao_sec_GBRSN">‹ Anterior</button>
+          <span id="pagina_info_GBRSN"></span>
+          <button type="button" id="pagina_prox_GBRSN" class="botao_sec_GBRSN">Próxima ›</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="rodape_GBRSN">
+    <p>Fonte: Comex Stat/MDIC — Exportação e importação por município (Patrocínio-MG, 3148103), 2018-01 a 2026-11. Valores em US$ FOB nominais.</p>
+    <p>Projeto acadêmico · IFTM Campus Patrocínio · Geraldo Bruno Reis de Siqueira Neto (GBRSN)</p>
+  </footer>
+
+  <!-- Chart.js: cópia local (funciona offline); CDN como reserva -->
+  <script src="vendor_GBRSN/chart_GBRSN.umd.min.js"></script>
+  <script>
+    if (!window.Chart) document.write('<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"><\/script>');
+  </script>
+  <script src="js_GBRSN/leitorCsv_GBRSN.js"></script>
+  <script src="js_GBRSN/modeloRegressao_GBRSN.js"></script>
+  <script src="js_GBRSN/analisadorComex_GBRSN.js"></script>
+  <script src="js_GBRSN/graficos_GBRSN.js"></script>
+  <script src="js_GBRSN/app_GBRSN.js"></script>
+</body>
+</html>
